@@ -1,0 +1,7 @@
+why: AcreetionOS should not depend on someone else's greeter for its own
+login screen, and the login screen should look like the rest of the project
+(the dwm-acreetion theme) instead of a stock GTK theme. LightDM stays the
+display manager so PAM/X/session handling is not reinvented; we own the UI.
+The --preview backend exists so the greeter can be run and screenshotted
+under Xvfb from a normal desktop session, since a LightDM greeter cannot
+start outside LightDM.
