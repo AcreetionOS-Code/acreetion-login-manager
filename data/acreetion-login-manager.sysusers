@@ -1,0 +1,2 @@
+# Unprivileged account the nataliedm daemon drops the greeter UI into.
+u acreetion-greeter - "Acreetion greeter" /run/nataliedm/greeter

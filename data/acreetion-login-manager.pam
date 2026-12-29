@@ -1,0 +1,8 @@
+#%PAM-1.0
+# nataliedm PAM stack — same modules sddm/lightdm use on Arch, minus their
+# specific keyring/kwallet extras. pam_systemd (via system-login) registers the
+# logind session for the user's VT when pam_open_session() runs.
+auth       include    system-login
+account    include    system-login
+password   include    system-login
+session    include    system-login

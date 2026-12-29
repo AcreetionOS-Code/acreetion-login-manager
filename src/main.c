@@ -10,7 +10,7 @@
 #ifndef ACREETION_GREETER_CONFIG
 #define ACREETION_GREETER_CONFIG "/etc/lightdm/acreetion-login-manager.conf"
 #endif
-#define ACREETION_VERSION "0.1.0"
+#define ACREETION_VERSION "0.2.0"
 
 /* G_APPLICATION_DEFAULT_FLAGS replaced G_APPLICATION_FLAGS_NONE in glib 2.74 */
 #if GLIB_CHECK_VERSION(2, 74, 0)
@@ -206,7 +206,8 @@ static void print_usage(const char *argv0)
             "\n"
             "AcreetionOS login manager (LightDM greeter), dwm-acreetion theme.\n"
             "\n"
-            "  --preview   run the UI against mock users/sessions (no LightDM)\n"
+            "  --preview   run the UI against mock users/sessions\n"
+            "  --daemon    run as the root display-manager daemon\n"
             "  --version   print version\n"
             "  --help      show this help\n", argv0);
 }
@@ -235,9 +236,12 @@ int main(int argc, char **argv)
     setlocale(LC_ALL, "");
 
     gboolean preview = FALSE;
+    gboolean daemon_mode = FALSE;
     for (int i = 1; i < argc; i++) {
         if (g_strcmp0(argv[i], "--preview") == 0) {
             preview = TRUE;
+        } else if (g_strcmp0(argv[i], "--daemon") == 0) {
+            daemon_mode = TRUE;
         } else if (g_strcmp0(argv[i], "--version") == 0) {
             g_print("acreetion-login-manager %s\n", ACREETION_VERSION);
             return 0;
@@ -251,10 +255,13 @@ int main(int argc, char **argv)
         }
     }
 
+    if (daemon_mode)
+        return acreetion_dm_main();
+
     AcreetionApp app = {0};
     app.users = g_ptr_array_new_with_free_func(user_free);
     app.sessions = g_ptr_array_new_with_free_func(session_free);
-    app.backend = preview ? acreetion_preview_backend() : acreetion_lightdm_backend();
+    app.backend = preview ? acreetion_preview_backend() : acreetion_native_backend();
 
     /* why: NON_UNIQUE — a greeter must not care whether a session bus is
      * around, and LightDM never runs two greeters in the same bus anyway. */
