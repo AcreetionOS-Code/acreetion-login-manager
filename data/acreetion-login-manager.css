@@ -1,0 +1,283 @@
+/* Acreetion Login Manager — GTK3 theme.
+ *
+ * Same palette as dwm-acreetion/config.h and the rofi themes:
+ * #0a0a0f bg, #14101f panel, #1e1733 box, #2e2450 border,
+ * #7c3aed accent, #c084fc mint, #ece9f5 bright, #a79fc0 muted. */
+
+@define-color bg #0a0a0f;
+@define-color panel #14101f;
+@define-color box #1e1733;
+@define-color border #2e2450;
+@define-color accent #7c3aed;
+@define-color accent_dim #5b21b6;
+@define-color mint #c084fc;
+@define-color bright #ece9f5;
+@define-color muted #a79fc0;
+@define-color urgent #f472b6;
+
+window.acreetion-greeter {
+    background-color: @bg;
+    color: @bright;
+}
+
+* {
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Cascadia Code", monospace;
+    font-size: 11pt;
+    -gtk-icon-shadow: none;
+    text-shadow: none;
+}
+
+/* dwm top bar: panel background, 3px accent-dim bottom border
+ * (borderpx = 3 in config.h, SchemeNorm border = col_green_dim). */
+.topbar {
+    background-color: @panel;
+    border-bottom: 3px solid @accent_dim;
+    min-height: 34px;
+    padding: 0 8px;
+}
+
+.topbar .brand {
+    color: @accent;
+    font-weight: bold;
+}
+.topbar .tag {
+    color: @muted;
+    padding: 0 6px;
+}
+.topbar .clock {
+    color: @bright;
+    padding: 0 10px;
+}
+
+/* right-edge bar buttons, same idea as the barbtns patch */
+.topbar button,
+button.barbtn {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: @muted;
+    padding: 4px 10px;
+    margin: 0;
+    min-height: 0;
+    min-width: 0;
+    outline-color: transparent;
+}
+.topbar button:hover,
+button.barbtn:hover {
+    background-color: @accent;
+    color: @bg;
+}
+.topbar button:active,
+button.barbtn:active {
+    background-color: @mint;
+    color: @bg;
+}
+
+/* centered login card — rofi's 14px radius and 2px accent border */
+.card {
+    background-color: @panel;
+    border: 2px solid @accent;
+    border-radius: 14px;
+    padding: 24px 26px;
+    box-shadow: 0 16px 48px 6px rgba(0, 0, 0, 0.65);
+}
+
+.wordmark {
+    color: @accent;
+    font-size: 20pt;
+    font-weight: bold;
+}
+.subtitle {
+    color: @muted;
+    font-size: 10pt;
+}
+
+/* user rows: selected is accent-on-bg, exactly like rofi element selected */
+list.users {
+    background-color: transparent;
+    border: none;
+}
+list.users row {
+    background-color: transparent;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 2px 0;
+    color: @muted;
+}
+list.users row:hover {
+    background-color: rgba(192, 132, 252, 0.12);
+}
+list.users row:selected {
+    background-color: @accent;
+    color: @bg;
+}
+.user-name {
+    color: @bright;
+    font-weight: bold;
+}
+.user-sub {
+    color: @muted;
+    font-size: 9pt;
+}
+list.users row:selected .user-name,
+list.users row:selected .user-sub {
+    color: @bg;
+}
+
+.avatar {
+    background-color: @box;
+    border: 1px solid @border;
+    border-radius: 18px;
+    color: @mint;
+    font-weight: bold;
+}
+list.users row:selected .avatar {
+    background-color: @bg;
+    border-color: @bg;
+    color: @mint;
+}
+
+entry.password,
+entry.prompt-entry {
+    background-color: @box;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: @bright;
+    caret-color: @accent;
+    box-shadow: none;
+}
+entry.password:focus {
+    border-color: @accent;
+    box-shadow: 0 0 0 1px @accent;
+}
+entry.password selection {
+    background-color: @accent;
+    color: @bg;
+}
+entry.password.placeholder-text,
+entry.password placeholder-text {
+    color: @muted;
+}
+
+.message {
+    font-size: 10pt;
+    color: @muted;
+}
+.message.error {
+    color: @urgent;
+}
+.caps {
+    font-size: 9pt;
+    color: @mint;
+}
+.hint {
+    font-size: 9pt;
+    color: @muted;
+}
+.field-label {
+    font-size: 10pt;
+    color: @muted;
+}
+
+/* session picker */
+combobox button {
+    background-color: @box;
+    background-image: none;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: @bright;
+    box-shadow: none;
+    min-height: 0;
+}
+combobox button:hover {
+    border-color: @accent;
+}
+combobox arrow {
+    color: @muted;
+    min-width: 14px;
+    min-height: 14px;
+}
+menu,
+.menu,
+.context-menu {
+    background-color: @panel;
+    border: 1px solid @accent;
+    border-radius: 8px;
+    padding: 4px;
+}
+menu menuitem {
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: @bright;
+}
+menu menuitem:hover {
+    background-color: @accent;
+    color: @bg;
+}
+
+button.login {
+    background-color: @accent;
+    background-image: none;
+    border: 1px solid @accent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: @bg;
+    font-weight: bold;
+    box-shadow: none;
+}
+button.login:hover {
+    background-color: @mint;
+    border-color: @mint;
+}
+button.login:active {
+    background-color: @accent_dim;
+    border-color: @accent_dim;
+}
+button.login:disabled {
+    background-color: @accent_dim;
+    border-color: @accent_dim;
+    color: @muted;
+}
+
+/* power confirm dialog — No is the default response (session-btn.sh rule) */
+dialog.confirm-dialog,
+.confirm-dialog {
+    background-color: @panel;
+    border: 2px solid @accent;
+    border-radius: 14px;
+}
+.confirm-dialog .confirm-title {
+    color: @bright;
+    font-size: 13pt;
+    font-weight: bold;
+}
+.confirm-dialog .confirm-text {
+    color: @muted;
+}
+.confirm-dialog button {
+    background-color: @box;
+    background-image: none;
+    border: 1px solid @border;
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: @bright;
+    box-shadow: none;
+}
+.confirm-dialog button:hover {
+    border-color: @accent;
+}
+.confirm-dialog button.destructive {
+    background-color: @accent;
+    border-color: @accent;
+    color: @bg;
+    font-weight: bold;
+}
+.confirm-dialog button.destructive:hover {
+    background-color: @mint;
+    border-color: @mint;
+}
