@@ -1,19 +1,23 @@
 /* Acreetion Login Manager — GTK3 theme.
  *
- * Same palette as dwm-acreetion/config.h and the rofi themes:
- * #0a0a0f bg, #14101f panel, #1e1733 box, #2e2450 border,
- * #7c3aed accent, #c084fc mint, #ece9f5 bright, #a79fc0 muted. */
+ * Monochrome, same tokens as dwm-acreetion/config.h (2026-12-29):
+ * #0a0a0a bg, #121212 panel, #1b1b1b box, #2b2b2b border,
+ * #8a8a8a accent, #c0c0c0 mint, #ececec bright, #a3a3a3 muted.
+ * why: the login screen is a display too — it has to stay grayscale like the
+ * rest of the session, no purple left behind. */
 
-@define-color bg #0a0a0f;
-@define-color panel #14101f;
-@define-color box #1e1733;
-@define-color border #2e2450;
-@define-color accent #7c3aed;
-@define-color accent_dim #5b21b6;
-@define-color mint #c084fc;
-@define-color bright #ece9f5;
-@define-color muted #a79fc0;
-@define-color urgent #f472b6;
+@define-color bg #0a0a0a;
+@define-color panel #121212;
+@define-color box #1b1b1b;
+@define-color border #2b2b2b;
+@define-color accent #8a8a8a;
+@define-color accent_dim #4a4a4a;
+@define-color mint #c0c0c0;
+@define-color bright #ececec;
+@define-color muted #a3a3a3;
+/* why: auth errors still have to out-shout the muted text, and with no color
+ * left the only lever is luminance — pure white is the loudest grayscale. */
+@define-color urgent #ffffff;
 
 window.acreetion-greeter {
     background-color: @bg;
@@ -108,7 +112,7 @@ list.users row {
     color: @muted;
 }
 list.users row:hover {
-    background-color: rgba(192, 132, 252, 0.12);
+    background-color: rgba(192, 192, 192, 0.12);
 }
 list.users row:selected {
     background-color: @accent;

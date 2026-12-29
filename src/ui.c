@@ -1,8 +1,8 @@
 /* ui.c — GTK3 widgets for the Acreetion Login Manager.
  *
- * The look is the dwm-acreetion config.h palette carried over to GTK:
- * #0a0a0f background, #14101f panel, #1e1733 box, #2e2450 border,
- * #7c3aed accent, #c084fc mint, #ece9f5 bright text, #a79fc0 muted text,
+ * The look is the dwm-acreetion config.h monochrome palette carried over to
+ * GTK: #0a0a0a background, #121212 panel, #1b1b1b box, #2b2b2b border,
+ * #8a8a8a accent, #c0c0c0 mint, #ececec bright text, #a3a3a3 muted text,
  * JetBrainsMono Nerd Font, a top bar with right-edge power buttons, and a
  * rounded card with a 2px accent border (same as the rofi themes). */
 #include "acreetion.h"
@@ -27,7 +27,7 @@ static void add_class(GtkWidget *widget, const char *name)
 
 /* why: without a window manager (Xvfb preview) CSS cannot paint a gradient
  * behind the window, and a configured wallpaper has to be cover-scaled by
- * hand. One cairo pass handles both: flat #0a0a0f, a #7c3aed glow matching
+ * hand. One cairo pass handles both: flat #0a0a0a, a #8a8a8a glow matching
  * the dwm accent, or the wallpaper dimmed so the card stays readable. */
 static gboolean draw_background(GtkWidget *widget, cairo_t *cr, gpointer user_data)
 {
@@ -37,7 +37,7 @@ static gboolean draw_background(GtkWidget *widget, cairo_t *cr, gpointer user_da
     if (width <= 0 || height <= 0)
         return FALSE;
 
-    cairo_set_source_rgb(cr, 0x0a / 255.0, 0x0a / 255.0, 0x0f / 255.0);
+    cairo_set_source_rgb(cr, 0x0a / 255.0, 0x0a / 255.0, 0x0a / 255.0);
     cairo_paint(cr);
 
     if (app->background_pixbuf) {
@@ -57,7 +57,7 @@ static gboolean draw_background(GtkWidget *widget, cairo_t *cr, gpointer user_da
             cairo_paint(cr);
             cairo_restore(cr);
 
-            cairo_set_source_rgba(cr, 0x0a / 255.0, 0x0a / 255.0, 0x0f / 255.0, 0.62);
+            cairo_set_source_rgba(cr, 0x0a / 255.0, 0x0a / 255.0, 0x0a / 255.0, 0.62);
             cairo_paint(cr);
         }
     } else {
@@ -66,9 +66,9 @@ static gboolean draw_background(GtkWidget *widget, cairo_t *cr, gpointer user_da
         double radius = MAX(width, height) * 0.62;
         cairo_pattern_t *pat = cairo_pattern_create_radial(cx, cy, 0, cx, cy, radius);
         cairo_pattern_add_color_stop_rgba(pat, 0.0,
-                                          0x7c / 255.0, 0x3a / 255.0, 0xed / 255.0, 0.16);
+                                          0x8a / 255.0, 0x8a / 255.0, 0x8a / 255.0, 0.16);
         cairo_pattern_add_color_stop_rgba(pat, 1.0,
-                                          0x7c / 255.0, 0x3a / 255.0, 0xed / 255.0, 0.0);
+                                          0x8a / 255.0, 0x8a / 255.0, 0x8a / 255.0, 0.0);
         cairo_set_source(cr, pat);
         cairo_paint(cr);
         cairo_pattern_destroy(pat);
@@ -407,12 +407,15 @@ void acreetion_ui_build(AcreetionApp *app)
         GError *error = NULL;
         GdkPixbuf *pix = gdk_pixbuf_new_from_file_at_scale(app->logo_path, 220, 90, TRUE, &error);
         if (pix) {
-            app->logo_image = gtk_image_new_from_pixbuf(pix);
+            /* why: a logo is part of the display too — keep it grayscale */
+            GdkPixbuf *gray = acreetion_gray_pixbuf(pix);
+            g_object_unref(pix);
+            app->logo_image = gtk_image_new_from_pixbuf(gray);
             gtk_widget_set_halign(app->logo_image, GTK_ALIGN_CENTER);
             gtk_box_pack_start(GTK_BOX(logo_box), app->logo_image, FALSE, FALSE, 0);
             gtk_widget_set_no_show_all(app->logo_label, TRUE);
             gtk_widget_hide(app->logo_label);
-            g_object_unref(pix);
+            g_object_unref(gray);
         } else {
             g_warning("acreetion-login-manager: could not load logo %s: %s",
                       app->logo_path, error ? error->message : "unknown");
