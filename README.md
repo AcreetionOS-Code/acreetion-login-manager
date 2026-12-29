@@ -1,8 +1,8 @@
 # Acreetion Login Manager
 
 AcreetionOS's own login manager: a LightDM greeter written in C + GTK3 and
-styled with the same palette as the `dwm-acreetion` configuration and its rofi
-themes. It replaces `lightdm-gtk-greeter` as the greeter LightDM launches; PAM,
+styled with the same monochrome palette as the `dwm-acreetion` configuration
+and its rofi themes. It replaces `lightdm-gtk-greeter` as the greeter LightDM launches; PAM,
 the X server and session switching stay with LightDM through
 `liblightdm-gobject`.
 
@@ -10,20 +10,25 @@ the X server and session switching stay with LightDM through
 
 ## Theme
 
-Taken straight from `dwm-acreetion/config.h`:
+Monochrome, taken straight from `dwm-acreetion/config.h` (the 2026-12-29
+grayscale conversion):
 
 | Token | Color | Used for |
 |-------|-------|----------|
-| bg | `#0a0a0f` | background |
-| panel | `#14101f` | top bar, login card, menus |
-| box | `#1e1733` | inputs, session picker, avatars |
-| border | `#2e2450` | input/avatar borders |
-| accent | `#7c3aed` | top-bar border, card border, selected user, login button |
-| accent_dim | `#5b21b6` | 3px top-bar underline (`borderpx = 3`) |
-| mint | `#c084fc` | hover, avatar lettering, caps warning |
-| bright | `#ece9f5` | text |
-| muted | `#a79fc0` | secondary text, prompts |
-| urgent | `#f472b6` | auth errors |
+| bg | `#0a0a0a` | background |
+| panel | `#121212` | top bar, login card, menus |
+| box | `#1b1b1b` | inputs, session picker, avatars |
+| border | `#2b2b2b` | input/avatar borders |
+| accent | `#8a8a8a` | top-bar border, card border, selected user, login button |
+| accent_dim | `#4a4a4a` | 3px top-bar underline (`borderpx = 3`) |
+| mint | `#c0c0c0` | hover, avatar lettering, caps warning |
+| bright | `#ececec` | text |
+| muted | `#a3a3a3` | secondary text, prompts |
+| urgent | `#ffffff` | auth errors |
+
+No color anywhere on the display: the cairo glow/dim in `ui.c` is grayscale
+too, and any `background=` wallpaper or `logo=` image is desaturated to
+luminance before it is drawn.
 
 Font: `JetBrainsMono Nerd Font` (same as `config.h` / `config.rasi`).
 Layout mirrors the dwm session: top bar with brand/tag on the left, clock and
@@ -38,7 +43,7 @@ exactly like rofi's `element selected`.
   last session hint, falling back to `dwm-acreetion` if present.
 - Authenticates through LightDM (`show-prompt` / `respond` /
   `authentication-complete` / `reset`), handles multi-prompt PAM stages and
-  displays `show-message` errors in `#f472b6`.
+  displays `show-message` errors in `#ffffff`.
 - Caps Lock warning while typing in the password field.
 - Suspend / Restart / Power off gated by `lightdm_get_can_suspend/restart/shutdown`,
   each behind a confirm dialog where **No is the default response** — same rule
@@ -111,6 +116,9 @@ testing: `ACREETION_GREETER_BACKGROUND`, `ACREETION_GREETER_LOGO`,
 ## Verified
 
 - Local build with zero compiler warnings (GTK3 3.24.52, liblightdm-gobject 1.33.1).
+- Monochrome check: `--preview` at 1920x1080 screenshotted and every pixel
+  tested — 0 non-gray pixels (R=G=B), including with a color test wallpaper
+  and logo, which are desaturated before drawing.
 - Ran `--preview` under `Xvfb` 1920x1080 and 1280x1024, screenshotted it, and
   drove it with `xdotool`:
   - login (any password) shows the success message and returns to the prompt,

@@ -99,6 +99,23 @@ static void load_css(void)
     g_free(path);
 }
 
+/* why: a configured wallpaper is still part of the display, and the display
+ * has to stay grayscale — flatten every loaded image to luminance so a color
+ * image can never paint color back onto the login screen. */
+GdkPixbuf *acreetion_gray_pixbuf(GdkPixbuf *src)
+{
+    if (!src)
+        return NULL;
+    if (gdk_pixbuf_get_colorspace(src) != GDK_COLORSPACE_RGB)
+        return g_object_ref(src);
+
+    GdkPixbuf *dst = gdk_pixbuf_copy(src);
+    if (!dst)
+        return g_object_ref(src);
+    gdk_pixbuf_saturate_and_pixelate(src, dst, 0.0, FALSE);
+    return dst;
+}
+
 static void load_config(AcreetionApp *app)
 {
     GKeyFile *kf = g_key_file_new();
@@ -135,8 +152,11 @@ static void load_config(AcreetionApp *app)
 
     if (app->background_path) {
         GError *error = NULL;
-        app->background_pixbuf = gdk_pixbuf_new_from_file(app->background_path, &error);
-        if (!app->background_pixbuf) {
+        GdkPixbuf *loaded = gdk_pixbuf_new_from_file(app->background_path, &error);
+        if (loaded) {
+            app->background_pixbuf = acreetion_gray_pixbuf(loaded);
+            g_object_unref(loaded);
+        } else {
             g_warning("acreetion-login-manager: could not load background %s: %s",
                       app->background_path, error ? error->message : "unknown");
             g_clear_error(&error);
@@ -152,6 +172,15 @@ static void on_activate(GtkApplication *gtk_app, gpointer user_data)
         gtk_window_present(GTK_WINDOW(app->window));
         return;
     }
+
+    /* why: subpixel text antialiasing fringes glyphs with red/blue — on a
+     * monochrome display that is still color, so force grayscale AA. */
+    GtkSettings *settings = gtk_settings_get_default();
+    if (settings)
+        g_object_set(settings,
+                     "gtk-xft-antialias", 1,
+                     "gtk-xft-rgba", "none",
+                     NULL);
 
     /* why: CSS needs a GDK screen; load it here, not before gtk_init */
     load_css();

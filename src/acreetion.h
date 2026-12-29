@@ -86,6 +86,9 @@ struct _AcreetionApp {
     GdkPixbuf *background_pixbuf;
 };
 
+/* main.c — image helper shared with ui.c so logos and wallpapers stay mono */
+GdkPixbuf *acreetion_gray_pixbuf(GdkPixbuf *src);
+
 /* ui.c — widgets and the entry points a backend calls into */
 void acreetion_ui_build(AcreetionApp *app);
 void acreetion_ui_sync_users(AcreetionApp *app);
