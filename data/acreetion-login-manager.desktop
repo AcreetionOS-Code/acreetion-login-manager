@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Acreetion Login Manager
+Comment=AcreetionOS LightDM greeter in the dwm-acreetion theme
+Exec=acreetion-login-manager
+Type=Application
