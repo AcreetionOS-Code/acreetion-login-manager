@@ -104,8 +104,11 @@ void acreetion_ui_focus_password(AcreetionApp *app);
 void acreetion_ui_set_busy(AcreetionApp *app, gboolean busy);
 const char *acreetion_ui_selected_session(AcreetionApp *app);
 
+/* daemon entry point (src/daemon.c) — runs without GTK as root */
+int acreetion_dm_main(void);
+
 /* backends */
-const AcreetionBackend *acreetion_lightdm_backend(void);
+const AcreetionBackend *acreetion_native_backend(void);
 const AcreetionBackend *acreetion_preview_backend(void);
 
 #endif /* ACREETION_H */

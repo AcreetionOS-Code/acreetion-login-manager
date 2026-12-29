@@ -1,10 +1,21 @@
-# Acreetion Login Manager
+# Acreetion Login Manager (`nataliedm`)
 
-AcreetionOS's own login manager: a LightDM greeter written in C + GTK3 and
-styled with the same monochrome palette as the `dwm-acreetion` configuration
-and its rofi themes. It replaces `lightdm-gtk-greeter` as the greeter LightDM launches; PAM,
-the X server and session switching stay with LightDM through
-`liblightdm-gobject`.
+AcreetionOS's own display manager — not a greeter riding on LightDM, sddm or
+gdm. One small C binary written from scratch on GTK3 + PAM that owns the login
+screen end to end:
+
+- acquires a free VT (`VT_OPENQRY`) and starts Xorg for the greeter,
+- runs the greeter UI as the unprivileged `acreetion-greeter` user over a Unix
+  socket (`/run/nataliedm/socket`),
+- authenticates through PAM (`/etc/pam.d/acreetion-login-manager`, same
+  `system-login` stack the other DMs use),
+- kills the greeter, starts Xorg for the user session on a fresh VT,
+- registers the logind session via `pam_systemd` (`pam_open_session`), launches
+  the chosen X11 session as the user, waits, closes the session and restarts
+  the greeter.
+
+The UI is styled with the same monochrome palette as the `dwm-acreetion`
+configuration and its rofi themes.
 
 ![Acreetion Login Manager preview](docs/screenshot.png)
 
@@ -27,8 +38,9 @@ grayscale conversion):
 | urgent | `#ffffff` | auth errors |
 
 No color anywhere on the display: the cairo glow/dim in `ui.c` is grayscale
-too, and any `background=` wallpaper or `logo=` image is desaturated to
-luminance before it is drawn.
+too, text antialiasing is forced grayscale (`gtk-xft-rgba=none`), and any
+`background=` wallpaper or `logo=` image is desaturated to luminance before it
+is drawn.
 
 Font: `JetBrainsMono Nerd Font` (same as `config.h` / `config.rasi`).
 Layout mirrors the dwm session: top bar with brand/tag on the left, clock and
@@ -38,21 +50,20 @@ exactly like rofi's `element selected`.
 
 ## What it does
 
-- Lists LightDM users (avatar initial, display name, username).
-- Lists sessions from `lightdm_get_sessions()`; preselects LightDM's default /
-  last session hint, falling back to `dwm-acreetion` if present.
-- Authenticates through LightDM (`show-prompt` / `respond` /
-  `authentication-complete` / `reset`), handles multi-prompt PAM stages and
-  displays `show-message` errors in `#ffffff`.
+- Lists real login users (`/etc/passwd`, uid 1000+, real login shell).
+- Lists X11 sessions from `/usr/share/xsessions/*.desktop`; defaults to
+  `dwm-acreetion`/`dwm` when present.
+- Authenticates through PAM with prompts/messages relayed over the socket;
+  handles multi-prompt PAM stages and shows errors in `#ffffff`.
 - Caps Lock warning while typing in the password field.
-- Suspend / Restart / Power off gated by `lightdm_get_can_suspend/restart/shutdown`,
-  each behind a confirm dialog where **No is the default response** — same rule
-  as `dwm-acreetion/scripts/session-btn.sh` so a stray Enter cancels.
+- Suspend / Restart / Power off each behind a confirm dialog where **No is the
+  default response** — same rule as `dwm-acreetion/scripts/session-btn.sh` so a
+  stray Enter cancels. Actions go through `systemctl`.
 - Escape clears the password field and message.
 
 ### Preview mode
 
-`--preview` runs the same UI against a mock backend, no LightDM session needed:
+`--preview` runs the same UI against a mock backend, no daemon needed:
 
 ```sh
 ./build/acreetion-login-manager --preview
@@ -65,43 +76,54 @@ path. Power buttons only print a preview message — they never act.
 ## Build
 
 ```sh
-meson setup build --prefix=/usr
-meson compile -C build
-```
-
-Dependencies: `gtk+-3.0 >= 3.24`, `liblightdm-gobject-1 >= 1.30`,
-`glib-2.0 >= 2.60`, plus Meson/ninja.
-
-Note: on a box where the `meson`/`ninja`/`gcc` wrappers in `~/.local/bin`
-route builds to the local build server, use `/usr/bin/meson` with a clean PATH
-for a local build:
-
-```sh
 env PATH=/usr/bin:/bin /usr/bin/meson setup build --prefix=/usr
 env PATH=/usr/bin:/bin /usr/bin/meson compile -C build
 ```
 
-## Install
+Dependencies: `gtk+-3.0 >= 3.24`, `pam`, `glib-2.0 >= 2.60`, plus
+Meson/ninja. Runtime: `xorg-server`, `xorg-xauth`, `systemd`.
+
+(On a box where the `meson`/`ninja`/`gcc` wrappers in `~/.local/bin` route
+builds to the local build server, use `/usr/bin/meson` with a clean PATH like
+above.)
+
+## Pacman package
 
 ```sh
-sudo meson install -C build
+makepkg -f
+sudo pacman -U ./acreetion-login-manager-0.2.0-1-x86_64.pkg.tar.zst
 ```
 
-This installs:
+The package installs:
 
-- `/usr/bin/acreetion-login-manager`
+- `/usr/bin/acreetion-login-manager` (daemon + greeter UI in one binary)
 - `/usr/share/acreetion-login-manager/acreetion-login-manager.css`
-- `/usr/share/xgreeters/acreetion-login-manager.desktop`
-- `/etc/lightdm/lightdm.conf.d/60-acreetion-login-manager.conf`
-  (`greeter-session=acreetion-login-manager`)
-- `/etc/lightdm/acreetion-login-manager.conf` (optional greeter settings)
+- `/etc/pam.d/acreetion-login-manager`
+- `/etc/nataliedm.conf` (optional greeter settings)
+- `/usr/lib/sysusers.d/acreetion-login-manager.conf` (`acreetion-greeter` user)
+- `/usr/lib/tmpfiles.d/acreetion-login-manager.conf`
+- `/usr/lib/systemd/system/nataliedm.service` (aliases
+  `display-manager.service`)
 
-Then restart LightDM (or reboot) to land on the new greeter. To go back, delete
-the drop-in and restart LightDM — `lightdm-gtk-greeter` is untouched.
+`post_install` creates the `acreetion-greeter` system user via
+`systemd-sysusers`.
+
+### Enable it
+
+Disable any other display manager first, then:
+
+```sh
+sudo systemctl disable sddm gdm lightdm
+sudo systemctl enable --now nataliedm.service
+```
+
+`nataliedm.service` has `Alias=display-manager.service` and conflicts with
+`getty@tty1.service`, so enabling it points `display-manager.service` at us and
+the next boot (or the `--now`) starts the greeter on a free VT.
 
 ### Optional greeter settings
 
-`/etc/lightdm/acreetion-login-manager.conf`:
+`/etc/nataliedm.conf`:
 
 ```ini
 [greeter]
@@ -109,35 +131,48 @@ background = /usr/share/backgrounds/acreetionos.png
 logo = /usr/share/pixmaps/acreetionos-logo.png
 ```
 
-The background is cover-scaled and dimmed behind the card. Env overrides for
-testing: `ACREETION_GREETER_BACKGROUND`, `ACREETION_GREETER_LOGO`,
-`ACREETION_GREETER_CSS`, `ACREETION_GREETER_DATADIR`.
+The background is cover-scaled and dimmed behind the card (and desaturated).
+Env overrides for testing: `ACREETION_GREETER_BACKGROUND`,
+`ACREETION_GREETER_LOGO`, `ACREETION_GREETER_CSS`,
+`ACREETION_GREETER_DATADIR`, `ACREETION_DM_SOCKET`.
+
+## Protocol
+
+The greeter is unprivileged; the daemon is root. They talk over
+`/run/nataliedm/socket` (root:acreetion-greeter, 0660) with one escaped line
+per message, tab-separated fields:
+
+- greeter → daemon: `LIST_USERS`, `LIST_SESSIONS`, `AUTH_START <user>`,
+  `RESP <answer>`, `AUTH_CANCEL`, `START_SESSION <user> <session>`,
+  `POWER <suspend|restart|shutdown>`, `PING`
+- daemon → greeter: `USER ...`, `SESSION ...`, `DEFAULT <key>`, `PROMPT <secret>
+  <text>`, `MESSAGE <error> <text>`, `AUTH_OK`, `AUTH_FAIL`, `SESSION_FAIL
+  <msg>`, `POWER_OK`, `POWER_FAIL`, `PONG`, `END`
 
 ## Verified
 
-- Local build with zero compiler warnings (GTK3 3.24.52, liblightdm-gobject 1.33.1).
+- Clean build with zero compiler warnings (GTK3 3.24.52, PAM 1.7.4, GLib 2.90.3).
 - Monochrome check: `--preview` at 1920x1080 screenshotted and every pixel
   tested — 0 non-gray pixels (R=G=B), including with a color test wallpaper
   and logo, which are desaturated before drawing.
-- Ran `--preview` under `Xvfb` 1920x1080 and 1280x1024, screenshotted it, and
-  drove it with `xdotool`:
-  - login (any password) shows the success message and returns to the prompt,
-  - password `fail` shows the error line and re-arms the prompt,
-  - user switch, session switch (dwm-acreetion / Cinnamon / GNOME),
-  - Caps Lock warning,
-  - Escape clears input/message,
-  - Power off opens the confirm dialog; Enter cancels (`No` default); confirming
-    reports the preview no-op,
-  - background image setting renders and dims correctly.
-- **Not verified here:** the real LightDM path (no LightDM session was restarted
-  from this desktop session). That path compiles and follows the
-  `liblightdm-gobject` greeter API, but needs a boot/lightdm restart to see live.
+- Real daemon run on a free VT with `/usr/bin/Xorg`:
+  - greeter starts as `acreetion-greeter`, window on the greeter Xorg display,
+  - PAM auth succeeds with the user's password, wrong password returns
+    `AUTH_FAIL` and re-arms the prompt,
+  - `START_SESSION dwm` starts the user Xorg and `dwm`, and `pam_systemd`
+    registers a real logind session (verified with `loginctl list-sessions`),
+  - `pam_close_session` runs when the session exits and the greeter restarts.
+- Pacman package builds with `makepkg -f` and installs with `pacman -U`;
+  `systemd-sysusers` creates `acreetion-greeter`.
 
 ## Known limitations
 
-- Does not implement LightDM's `hide-users` hint (manual username entry); it
-  shows the user list LightDM provides. If zero users are returned it says so.
+- Only X11 sessions from `/usr/share/xsessions` are launchable right now;
+  Wayland sessions need the compositor to own the display server.
+- `logged_in` is not populated yet (the user list shows logged-in state as
+  false).
 - No on-screen keyboard / accessibility panel yet.
+- Multi-monitor: the greeter window is sized to the primary monitor.
 
 ## License
 
